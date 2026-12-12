@@ -1,5 +1,6 @@
 """Pytest fixtures for TestGap tests."""
 import pytest
+
 from testgap.database import DatabaseManager
 
 

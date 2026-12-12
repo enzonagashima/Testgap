@@ -1,15 +1,16 @@
 """JSON Lines (JSONL) file reading and writing utilities."""
 import json
-from typing import Generator, List, Dict, Any, Tuple
+from collections.abc import Generator
 from pathlib import Path
+from typing import Any
 
 
-def read_jsonl(file_path: Path | str) -> Generator[Tuple[int, Dict[str, Any]], None, None]:
+def read_jsonl(file_path: Path | str) -> Generator[tuple[int, dict[str, Any]], None, None]:
     """Stream lines from a JSONL file yielding (line_number, parsed_dict).
     
     If a line is malformed JSON, yields a dict containing `_raw_error`.
     """
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open(file_path, encoding="utf-8") as f:
         for idx, line in enumerate(f, 1):
             line_str = line.strip()
             if not line_str:
@@ -21,10 +22,9 @@ def read_jsonl(file_path: Path | str) -> Generator[Tuple[int, Dict[str, Any]], N
                 yield idx, {"_raw_error": str(err), "_raw_line": line_str}
 
 
-def write_jsonl(file_path: Path | str, records: List[Dict[str, Any]]) -> int:
+def write_jsonl(file_path: Path | str, records: list[dict[str, Any]]) -> int:
     """Write records to a JSONL file, one JSON object per line. Returns count written."""
     Path(file_path).parent.mkdir(parents=True, exist_ok=True)
     with open(file_path, "w", encoding="utf-8") as f:
-        for record in records:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
     return len(records)

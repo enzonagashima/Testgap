@@ -1,10 +1,10 @@
 """Data quality auditing, anomaly detection, and validation engine interface."""
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from testgap.services.quality_service import QualityService
-from testgap.ui.styles import apply_custom_styles
 from testgap.ui.components import render_header, render_metric_card
+from testgap.ui.styles import apply_custom_styles
 
 st.set_page_config(page_title="TestGap — Qualidade", page_icon="🛡️", layout="wide")
 apply_custom_styles()

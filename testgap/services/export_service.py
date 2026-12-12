@@ -1,33 +1,39 @@
 """Dataset export service for curation and AI model training."""
 import json
 from pathlib import Path
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any
+
 import jsonschema
 
 from testgap.config import EXPORT_DIR, SCHEMAS_DIR
+from testgap.enums import GapStatus, ReviewStatus
 from testgap.repositories.examples import ExampleRepository
 from testgap.schemas import (
-    CanonicalExample, CanonicalProject, CanonicalInput,
-    CanonicalOutput, CanonicalGap, CanonicalMetadata, ExampleInDB
+    CanonicalExample,
+    CanonicalGap,
+    CanonicalInput,
+    CanonicalMetadata,
+    CanonicalOutput,
+    CanonicalProject,
+    ExampleInDB,
 )
-from testgap.enums import ReviewStatus, GapStatus
+from testgap.utils.ai_formatting import to_alpaca_record, to_chatml_record
 from testgap.utils.jsonl import write_jsonl
-from testgap.utils.ai_formatting import to_chatml_record, to_alpaca_record
 
 
 class ExportService:
     """Handles dataset filtering, canonical conversion, and split partitioning."""
 
-    def __init__(self, example_repo: Optional[ExampleRepository] = None):
+    def __init__(self, example_repo: ExampleRepository | None = None):
         self.example_repo = example_repo or ExampleRepository()
         self.schema_path = SCHEMAS_DIR / "dataset-v1.schema.json"
         self._schema_cache = None
 
-    def _get_json_schema(self) -> Dict[str, Any]:
+    def _get_json_schema(self) -> dict[str, Any]:
         if self._schema_cache is None:
             if not self.schema_path.exists():
                 raise FileNotFoundError(f"JSON Schema não encontrado em {self.schema_path}")
-            with open(self.schema_path, "r", encoding="utf-8") as f:
+            with open(self.schema_path, encoding="utf-8") as f:
                 self._schema_cache = json.load(f)
         return self._schema_cache
 
@@ -83,7 +89,7 @@ class ExportService:
             )
         )
 
-    def validate_canonical_record(self, record_dict: Dict[str, Any]) -> None:
+    def validate_canonical_record(self, record_dict: dict[str, Any]) -> None:
         """Validate single record against dataset-v1.schema.json using jsonschema."""
         schema = self._get_json_schema()
         jsonschema.validate(instance=record_dict, schema=schema)
@@ -92,8 +98,8 @@ class ExportService:
         self,
         output_file: Path | str,
         only_approved: bool = True,
-        split_group: Optional[str] = None
-    ) -> Tuple[int, Path]:
+        split_group: str | None = None
+    ) -> tuple[int, Path]:
         """Export dataset to a single JSONL file."""
         out_path = Path(output_file)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -119,12 +125,12 @@ class ExportService:
 
     def export_for_training(
         self,
-        output_dir: Optional[Path | str] = None,
+        output_dir: Path | str | None = None,
         train_ratio: float = 0.70,
         val_ratio: float = 0.15,
         test_ratio: float = 0.15,
         only_approved: bool = True
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Export dataset partitioned into train, val, test sets strictly grouped by split_group.
         
         Guarantees that no project or split_group leaks across training and testing splits.
@@ -139,7 +145,7 @@ class ExportService:
         )
 
         # Group examples by split_group
-        groups: Dict[str, List[ExampleInDB]] = {}
+        groups: dict[str, list[ExampleInDB]] = {}
         for ex in examples:
             groups.setdefault(ex.split_group, []).append(ex)
 

@@ -1,9 +1,9 @@
 """Review workflow service for tracking statuses and transitions."""
-from typing import List, Optional
-from testgap.repositories.examples import ExampleRepository
-from testgap.repositories.audit import AuditRepository
-from testgap.schemas import ExampleInDB, ReviewHistoryInDB
+
 from testgap.enums import ReviewStatus
+from testgap.repositories.audit import AuditRepository
+from testgap.repositories.examples import ExampleRepository
+from testgap.schemas import ExampleInDB, ReviewHistoryInDB
 
 
 class ReviewService:
@@ -11,8 +11,8 @@ class ReviewService:
 
     def __init__(
         self,
-        example_repo: Optional[ExampleRepository] = None,
-        audit_repo: Optional[AuditRepository] = None
+        example_repo: ExampleRepository | None = None,
+        audit_repo: AuditRepository | None = None
     ):
         self.example_repo = example_repo or ExampleRepository()
         self.audit_repo = audit_repo or AuditRepository(self.example_repo.db)
@@ -51,5 +51,5 @@ class ReviewService:
 
         return self.example_repo.get_by_id(example_id, include_gaps=True)
 
-    def get_review_history(self, example_id: int) -> List[ReviewHistoryInDB]:
+    def get_review_history(self, example_id: int) -> list[ReviewHistoryInDB]:
         return self.audit_repo.get_history_for_example(example_id)

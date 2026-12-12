@@ -1,14 +1,12 @@
 """Tests for QualityService heuristics and quality audit persistence."""
-import pytest
-from testgap.repositories.examples import ExampleRepository
-from testgap.repositories.categories import CategoryRepository
-from testgap.repositories.gaps import GapRepository
 from testgap.repositories.audit import AuditRepository
+from testgap.repositories.categories import CategoryRepository
+from testgap.repositories.examples import ExampleRepository
+from testgap.repositories.gaps import GapRepository
+from testgap.schemas import ExampleCreate, GapCreate
 from testgap.services.example_service import ExampleService
 from testgap.services.gap_service import GapService
 from testgap.services.quality_service import QualityService
-from testgap.schemas import ExampleCreate, GapCreate
-from testgap.enums import AuditIssueSeverity
 
 
 def test_quality_audit_detects_short_requirements_and_missing_code(db_manager, sample_example_payload):
@@ -46,7 +44,7 @@ def test_quality_audit_detects_inactive_category(db_manager, sample_example_payl
     )
 
     ex = ex_service.create_example(ExampleCreate.model_validate(sample_example_payload))
-    gap = gap_service.add_gap_to_example(ex.id, GapCreate.model_validate(sample_gap_payload))
+    gap_service.add_gap_to_example(ex.id, GapCreate.model_validate(sample_gap_payload))
 
     # Deactivate category 1
     cat_repo.toggle_active(1, is_active=False)

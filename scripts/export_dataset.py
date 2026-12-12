@@ -1,13 +1,13 @@
 """CLI Script: Export TestGap dataset to canonical JSONL or partitioned splits."""
-import sys
 import argparse
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from testgap.services.export_service import ExportService
 from testgap.config import EXPORT_DIR
+from testgap.services.export_service import ExportService
 
 
 def main():

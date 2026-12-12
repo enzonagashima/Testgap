@@ -3,9 +3,9 @@
 This script trains a specialized model (e.g. Qwen-2.5-Coder-7B or Llama-3-8B)
 using the canonical JSONL dataset exported from TestGap.
 """
-import sys
-import json
 import argparse
+import json
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
@@ -54,7 +54,7 @@ def format_instruction_prompt(record: dict) -> str:
 def load_dataset_prompts(file_path: Path | str) -> list[str]:
     """Load JSONL and convert each record into a training prompt string."""
     prompts = []
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open(file_path, encoding="utf-8") as f:
         for idx, line in enumerate(f, 1):
             line_str = line.strip()
             if line_str:
@@ -101,12 +101,14 @@ def main():
     # Iniciar pipeline de treinamento via PyTorch / Hugging Face
     try:
         import torch
-        from transformers import (
-            AutoModelForCausalLM, AutoTokenizer,
-            BitsAndBytesConfig, TrainingArguments
-        )
-        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
         from datasets import Dataset
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+        from transformers import (
+            AutoModelForCausalLM,
+            AutoTokenizer,
+            BitsAndBytesConfig,
+            TrainingArguments,
+        )
     except ImportError as e:
         print(f"[!] Dependências de Machine Learning não instaladas: {e}")
         print("    Para treinar na GPU, instale:")
@@ -152,8 +154,8 @@ def main():
     val_ds = Dataset.from_dict({"text": val_prompts}) if val_prompts else None
 
     # TRL SFTTrainer
-    from trl import SFTTrainer
     from transformers import TrainingArguments
+    from trl import SFTTrainer
 
     training_args = TrainingArguments(
         output_dir=args.output_dir,

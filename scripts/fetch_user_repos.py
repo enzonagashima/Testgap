@@ -1,6 +1,6 @@
-import urllib.request
 import json
-import sys
+import urllib.request
+
 
 def list_repos():
     url = "https://api.github.com/users/enzonagashima/repos?per_page=100"

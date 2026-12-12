@@ -1,12 +1,12 @@
 """Registration page for adding new testgap examples with interactive gap builder."""
 import streamlit as st
 
-from testgap.services.example_service import ExampleService
+from testgap.enums import SourceType
+from testgap.schemas import ExampleCreate
 from testgap.services.category_service import CategoryService
-from testgap.schemas import ExampleCreate, GapCreate
-from testgap.enums import Severity, GapStatus, SourceType
-from testgap.ui.styles import apply_custom_styles
+from testgap.services.example_service import ExampleService
 from testgap.ui.components import render_header
+from testgap.ui.styles import apply_custom_styles
 
 st.set_page_config(page_title="TestGap — Cadastrar Exemplo", page_icon="➕", layout="wide")
 apply_custom_styles()
@@ -120,6 +120,6 @@ if submitted:
             st.success(f"Exemplo cadastrado com sucesso com ID público: {created.public_id}!")
             st.info("Você já pode visualizar e adicionar lacunas detalhadas a este exemplo na página do Explorador de Dataset.")
         except ValueError as ve:
-            st.error(f"Erro ao salvar: {str(ve)}")
+            st.error(f"Erro ao salvar: {ve!s}")
         except Exception as e:
-            st.error(f"Erro inesperado: {str(e)}")
+            st.error(f"Erro inesperado: {e!s}")

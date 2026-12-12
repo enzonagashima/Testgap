@@ -11,11 +11,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from testgap.database import default_db
+from testgap.enums import ReviewStatus, SourceType
 from testgap.repositories.examples import ExampleRepository
+from testgap.schemas import ExampleCreate
 from testgap.services.example_service import ExampleService
 from testgap.services.review_service import ReviewService
-from testgap.schemas import ExampleCreate
-from testgap.enums import SourceType, ReviewStatus
 
 CLEAN_SUITES_EXAMPLES = [
     # -------------------------------------------------------------------------
@@ -396,7 +396,7 @@ def ingest_clean_suites():
             )
             print(f"[+] Importado: {ex.public_id} — {ex.title}")
             imported += 1
-        except ValueError as ve:
+        except ValueError:
             print(f"[-] Ja existente (ignorado): {item['title']}")
             skipped += 1
 

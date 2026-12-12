@@ -1,15 +1,18 @@
 """Dataset explorer, search, filter, inspection, and review workflows."""
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from testgap.services.example_service import ExampleService
-from testgap.services.category_service import CategoryService
-from testgap.services.review_service import ReviewService
 from testgap.enums import ReviewStatus
-from testgap.ui.styles import apply_custom_styles
+from testgap.services.category_service import CategoryService
+from testgap.services.example_service import ExampleService
+from testgap.services.review_service import ReviewService
 from testgap.ui.components import (
-    render_header, render_status_badge, render_severity_badge, render_empty_state
+    render_empty_state,
+    render_header,
+    render_severity_badge,
+    render_status_badge,
 )
+from testgap.ui.styles import apply_custom_styles
 
 st.set_page_config(page_title="TestGap — Dataset", page_icon="📊", layout="wide")
 apply_custom_styles()

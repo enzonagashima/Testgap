@@ -7,11 +7,11 @@ Performs:
 4. Taxonomy Category & Language Distribution.
 5. Hugging Face ChatML format compliance check.
 """
-import sys
 import json
 import statistics
-from pathlib import Path
+import sys
 from collections import Counter
+from pathlib import Path
 
 # Add project root to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -41,20 +41,20 @@ def audit_ai_dataset():
     print("======================================================================\n")
 
     export_service = ExportService()
-    results = export_service.export_for_training(output_dir=EXPORT_DIR)
+    export_service.export_for_training(output_dir=EXPORT_DIR)
 
     splits_data = {}
     for sname in ["train", "val", "test"]:
         file_path = EXPORT_DIR / f"{sname}.jsonl"
         chatml_path = EXPORT_DIR / f"{sname}_chatml.jsonl"
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             canonical_records = [json.loads(line) for line in f if line.strip()]
-        with open(chatml_path, "r", encoding="utf-8") as f:
+        with open(chatml_path, encoding="utf-8") as f:
             chatml_records = [json.loads(line) for line in f if line.strip()]
         splits_data[sname] = {
             "canonical": canonical_records,
             "chatml": chatml_records,
-            "groups": set(r["metadata"]["split_group"] for r in canonical_records)
+            "groups": {r["metadata"]["split_group"] for r in canonical_records}
         }
 
     # -------------------------------------------------------------------------

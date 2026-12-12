@@ -1,8 +1,8 @@
 """Tests for ImportService with JSONL and CSV."""
 import json
-import pytest
-from testgap.repositories.examples import ExampleRepository
+
 from testgap.repositories.categories import CategoryRepository
+from testgap.repositories.examples import ExampleRepository
 from testgap.services.import_service import ImportService
 
 

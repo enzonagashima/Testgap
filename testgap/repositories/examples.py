@@ -1,15 +1,16 @@
 """Example repository for managing examples in SQLite."""
-from typing import List, Optional, Tuple, Dict, Any
+from typing import Any
+
 from testgap.database import DatabaseManager, default_db
-from testgap.schemas import ExampleInDB, ExampleCreate, ExampleUpdate
 from testgap.repositories.gaps import GapRepository
+from testgap.schemas import ExampleCreate, ExampleInDB, ExampleUpdate
 from testgap.utils.timestamps import utc_now_iso
 
 
 class ExampleRepository:
     """Handles persistence and complex filtering for examples."""
 
-    def __init__(self, db: Optional[DatabaseManager] = None):
+    def __init__(self, db: DatabaseManager | None = None):
         self.db = db or default_db
         self.gap_repo = GapRepository(self.db)
 
@@ -28,7 +29,7 @@ class ExampleRepository:
             except ValueError:
                 return "TG-000001"
 
-    def get_by_id(self, example_id: int, include_gaps: bool = True) -> Optional[ExampleInDB]:
+    def get_by_id(self, example_id: int, include_gaps: bool = True) -> ExampleInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM examples WHERE id = ?", (example_id,))
@@ -40,7 +41,7 @@ class ExampleRepository:
                 data["gaps"] = self.gap_repo.get_by_example_id(example_id)
             return ExampleInDB.model_validate(data)
 
-    def get_by_public_id(self, public_id: str, include_gaps: bool = True) -> Optional[ExampleInDB]:
+    def get_by_public_id(self, public_id: str, include_gaps: bool = True) -> ExampleInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM examples WHERE public_id = ?", (public_id,))
@@ -52,7 +53,7 @@ class ExampleRepository:
                 data["gaps"] = self.gap_repo.get_by_example_id(data["id"])
             return ExampleInDB.model_validate(data)
 
-    def get_by_content_hash(self, content_hash: str) -> Optional[ExampleInDB]:
+    def get_by_content_hash(self, content_hash: str) -> ExampleInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM examples WHERE content_hash = ? LIMIT 1", (content_hash,))
@@ -63,7 +64,7 @@ class ExampleRepository:
             data["gaps"] = self.gap_repo.get_by_example_id(data["id"])
             return ExampleInDB.model_validate(data)
 
-    def create(self, example: ExampleCreate, content_hash: str, public_id: Optional[str] = None) -> ExampleInDB:
+    def create(self, example: ExampleCreate, content_hash: str, public_id: str | None = None) -> ExampleInDB:
         now = utc_now_iso()
         pid = public_id or self.get_next_public_id()
 
@@ -97,7 +98,7 @@ class ExampleRepository:
 
         return self.get_by_id(example_id, include_gaps=True)
 
-    def update(self, example_id: int, update_data: ExampleUpdate, new_content_hash: Optional[str] = None) -> Optional[ExampleInDB]:
+    def update(self, example_id: int, update_data: ExampleUpdate, new_content_hash: str | None = None) -> ExampleInDB | None:
         fields = []
         params = []
         for key, val in update_data.model_dump(exclude_unset=True).items():
@@ -133,21 +134,21 @@ class ExampleRepository:
 
     def list_examples(
         self,
-        search: Optional[str] = None,
-        project: Optional[str] = None,
-        language: Optional[str] = None,
-        framework: Optional[str] = None,
-        review_status: Optional[str] = None,
-        source_type: Optional[str] = None,
-        has_gaps: Optional[bool] = None,
-        category_id: Optional[int] = None,
-        severity: Optional[str] = None,
+        search: str | None = None,
+        project: str | None = None,
+        language: str | None = None,
+        framework: str | None = None,
+        review_status: str | None = None,
+        source_type: str | None = None,
+        has_gaps: bool | None = None,
+        category_id: int | None = None,
+        severity: str | None = None,
         limit: int = 20,
         offset: int = 0
-    ) -> Tuple[List[ExampleInDB], int]:
+    ) -> tuple[list[ExampleInDB], int]:
         """List examples with pagination and multi-field filtering."""
         where_clauses = []
-        params: List[Any] = []
+        params: list[Any] = []
 
         if search and search.strip():
             term = f"%{search.strip()}%"
@@ -215,7 +216,7 @@ class ExampleRepository:
 
             return examples, total_count
 
-    def get_all_projects(self) -> List[str]:
+    def get_all_projects(self) -> list[str]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT DISTINCT project_name FROM examples ORDER BY project_name ASC")

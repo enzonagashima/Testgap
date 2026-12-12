@@ -1,8 +1,9 @@
 """Tests for ExampleRepository and ExampleService."""
 import pytest
+
 from testgap.repositories.examples import ExampleRepository
-from testgap.services.example_service import ExampleService
 from testgap.schemas import ExampleCreate, ExampleUpdate
+from testgap.services.example_service import ExampleService
 
 
 def test_create_example_generates_public_id(db_manager, sample_example_payload):
