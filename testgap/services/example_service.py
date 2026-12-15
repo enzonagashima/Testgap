@@ -1,10 +1,9 @@
 """Example business logic and coordination service."""
-from typing import List, Optional, Tuple
+
 from testgap.repositories.examples import ExampleRepository
 from testgap.repositories.gaps import GapRepository
-from testgap.schemas import ExampleInDB, ExampleCreate, ExampleUpdate, GapCreate
+from testgap.schemas import ExampleCreate, ExampleInDB, ExampleUpdate, GapCreate
 from testgap.utils.hashing import compute_content_hash
-from testgap.enums import ReviewStatus
 
 
 class ExampleService:
@@ -12,16 +11,16 @@ class ExampleService:
 
     def __init__(
         self,
-        example_repo: Optional[ExampleRepository] = None,
-        gap_repo: Optional[GapRepository] = None
+        example_repo: ExampleRepository | None = None,
+        gap_repo: GapRepository | None = None
     ):
         self.example_repo = example_repo or ExampleRepository()
         self.gap_repo = gap_repo or GapRepository()
 
-    def get_example(self, example_id: int) -> Optional[ExampleInDB]:
+    def get_example(self, example_id: int) -> ExampleInDB | None:
         return self.example_repo.get_by_id(example_id, include_gaps=True)
 
-    def get_by_public_id(self, public_id: str) -> Optional[ExampleInDB]:
+    def get_by_public_id(self, public_id: str) -> ExampleInDB | None:
         return self.example_repo.get_by_public_id(public_id, include_gaps=True)
 
     def create_example(self, example_data: ExampleCreate) -> ExampleInDB:
@@ -41,7 +40,7 @@ class ExampleService:
 
         return self.example_repo.create(example_data, content_hash=c_hash)
 
-    def update_example(self, example_id: int, update_data: ExampleUpdate) -> Optional[ExampleInDB]:
+    def update_example(self, example_id: int, update_data: ExampleUpdate) -> ExampleInDB | None:
         current = self.example_repo.get_by_id(example_id, include_gaps=False)
         if not current:
             raise ValueError(f"Exemplo com ID {example_id} não encontrado.")
@@ -111,8 +110,8 @@ class ExampleService:
     def delete_example(self, example_id: int) -> bool:
         return self.example_repo.delete(example_id)
 
-    def list_examples(self, **kwargs) -> Tuple[List[ExampleInDB], int]:
+    def list_examples(self, **kwargs) -> tuple[list[ExampleInDB], int]:
         return self.example_repo.list_examples(**kwargs)
 
-    def get_all_projects(self) -> List[str]:
+    def get_all_projects(self) -> list[str]:
         return self.example_repo.get_all_projects()

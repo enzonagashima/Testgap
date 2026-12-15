@@ -1,14 +1,14 @@
 """Tests for ExportService and training data partitioning."""
 import json
-import pytest
+
+from testgap.enums import GapStatus, ReviewStatus
 from testgap.repositories.examples import ExampleRepository
 from testgap.repositories.gaps import GapRepository
+from testgap.schemas import ExampleCreate, GapCreate
 from testgap.services.example_service import ExampleService
+from testgap.services.export_service import ExportService
 from testgap.services.gap_service import GapService
 from testgap.services.review_service import ReviewService
-from testgap.services.export_service import ExportService
-from testgap.schemas import ExampleCreate, GapCreate
-from testgap.enums import ReviewStatus, GapStatus
 
 
 def test_export_only_approved_and_excludes_rejected_gaps(db_manager, sample_example_payload, sample_gap_payload, tmp_path):
@@ -25,7 +25,7 @@ def test_export_only_approved_and_excludes_rejected_gaps(db_manager, sample_exam
     rejected_gap_payload = sample_gap_payload.copy()
     rejected_gap_payload["title"] = "Lacuna Rejeitada"
     rejected_gap_payload["status"] = GapStatus.REJECTED
-    gap2 = gap_service.add_gap_to_example(ex1.id, GapCreate.model_validate(rejected_gap_payload))
+    gap_service.add_gap_to_example(ex1.id, GapCreate.model_validate(rejected_gap_payload))
 
     review_service.update_status(ex1.id, ReviewStatus.APPROVED)
 
@@ -33,14 +33,14 @@ def test_export_only_approved_and_excludes_rejected_gaps(db_manager, sample_exam
     payload2 = sample_example_payload.copy()
     payload2["title"] = "Exemplo Pendente Não Aprovado"
     payload2["requirements_text"] = "Requisito diferente pendente de revisão."
-    ex2 = ex_service.create_example(ExampleCreate.model_validate(payload2))
+    ex_service.create_example(ExampleCreate.model_validate(payload2))
 
     # Export
     out_file = tmp_path / "export_approved.jsonl"
     count, _ = export_service.export_dataset(out_file, only_approved=True)
 
     assert count == 1
-    with open(out_file, "r", encoding="utf-8") as f:
+    with open(out_file, encoding="utf-8") as f:
         line = json.loads(f.readline())
         assert line["example_id"] == ex1.public_id
         # Must only contain 1 confirmed gap, rejected gap omitted!

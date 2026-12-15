@@ -1,6 +1,7 @@
 """Reusable UI components and widgets for TestGap Streamlit pages."""
+from typing import Any
+
 import streamlit as st
-from typing import Any, Optional
 
 
 def render_header(title: str, subtitle: str = "") -> None:

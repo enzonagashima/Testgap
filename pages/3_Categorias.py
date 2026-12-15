@@ -1,11 +1,11 @@
 """Taxonomy categories management page."""
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from testgap.services.category_service import CategoryService
 from testgap.schemas import CategoryCreate
-from testgap.ui.styles import apply_custom_styles
+from testgap.services.category_service import CategoryService
 from testgap.ui.components import render_header
+from testgap.ui.styles import apply_custom_styles
 
 st.set_page_config(page_title="TestGap — Categorias", page_icon="🏷️", layout="wide")
 apply_custom_styles()
@@ -57,7 +57,7 @@ with col_left:
                 st.success(f"Categoria '{new_name}' criada com sucesso!")
                 st.rerun()
             except Exception as e:
-                st.error(f"Erro: {str(e)}")
+                st.error(f"Erro: {e!s}")
 
 with col_right:
     st.subheader("⚙️ Alternar Ativação / Exclusão")

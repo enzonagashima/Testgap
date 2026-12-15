@@ -1,20 +1,20 @@
 """Audit and review history repository for SQLite."""
-from typing import List, Optional
+
 from testgap.database import DatabaseManager, default_db
-from testgap.schemas import ReviewHistoryInDB, AuditResultInDB
+from testgap.schemas import AuditResultInDB, ReviewHistoryInDB
 from testgap.utils.timestamps import utc_now_iso
 
 
 class AuditRepository:
     """Handles persistence of review audit trials and quality audit reports."""
 
-    def __init__(self, db: Optional[DatabaseManager] = None):
+    def __init__(self, db: DatabaseManager | None = None):
         self.db = db or default_db
 
     def add_review_entry(
         self,
         example_id: int,
-        previous_status: Optional[str],
+        previous_status: str | None,
         new_status: str,
         review_note: str = "",
         changed_by: str = "local_ui",
@@ -42,7 +42,7 @@ class AuditRepository:
                 cursor.execute("SELECT * FROM review_history WHERE id = ?", (entry_id,))
                 return ReviewHistoryInDB.model_validate(dict(cursor.fetchone()))
 
-    def get_history_for_example(self, example_id: int) -> List[ReviewHistoryInDB]:
+    def get_history_for_example(self, example_id: int) -> list[ReviewHistoryInDB]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -76,14 +76,14 @@ class AuditRepository:
             cursor.execute("SELECT * FROM audit_results WHERE id = ?", (audit_id,))
             return AuditResultInDB.model_validate(dict(cursor.fetchone()))
 
-    def get_latest_audit_result(self) -> Optional[AuditResultInDB]:
+    def get_latest_audit_result(self) -> AuditResultInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM audit_results ORDER BY id DESC LIMIT 1")
             row = cursor.fetchone()
             return AuditResultInDB.model_validate(dict(row)) if row else None
 
-    def get_audit_history(self, limit: int = 10) -> List[AuditResultInDB]:
+    def get_audit_history(self, limit: int = 10) -> list[AuditResultInDB]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM audit_results ORDER BY id DESC LIMIT ?", (limit,))

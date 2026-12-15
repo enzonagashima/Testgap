@@ -1,8 +1,9 @@
 """CLI Script: Validate exported JSONL dataset against dataset-v1.schema.json."""
-import sys
-import json
 import argparse
+import json
+import sys
 from pathlib import Path
+
 import jsonschema
 
 # Add project root to sys.path
@@ -17,7 +18,7 @@ def validate_file(file_path: Path | str) -> bool:
         print(f"[!] Erro: Arquivo de schema não encontrado em {schema_path}")
         return False
 
-    with open(schema_path, "r", encoding="utf-8") as f:
+    with open(schema_path, encoding="utf-8") as f:
         schema = json.load(f)
 
     target_file = Path(file_path)
@@ -30,7 +31,7 @@ def validate_file(file_path: Path | str) -> bool:
 
     print(f"[*] Validando arquivo '{target_file.name}' contra JSON Schema v1.0.0...")
 
-    with open(target_file, "r", encoding="utf-8") as f:
+    with open(target_file, encoding="utf-8") as f:
         for line_num, line in enumerate(f, 1):
             line_str = line.strip()
             if not line_str:

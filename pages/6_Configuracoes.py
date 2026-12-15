@@ -1,15 +1,15 @@
 """System configuration, database maintenance, import, and export."""
-import streamlit as st
 import shutil
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 
-from testgap.config import DB_PATH, BACKUP_DIR, EXPORT_DIR
-from testgap.database import default_db
+import streamlit as st
+
+from testgap.config import BACKUP_DIR, DB_PATH, EXPORT_DIR
 from testgap.services.export_service import ExportService
 from testgap.services.import_service import ImportService
-from testgap.ui.styles import apply_custom_styles
 from testgap.ui.components import render_header
+from testgap.ui.styles import apply_custom_styles
 
 st.set_page_config(page_title="TestGap — Configurações", page_icon="⚙️", layout="wide")
 apply_custom_styles()

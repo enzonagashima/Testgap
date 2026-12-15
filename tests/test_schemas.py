@@ -1,8 +1,18 @@
 """Tests for Pydantic v2 schemas and validation constraints."""
 import pytest
 from pydantic import ValidationError
-from testgap.schemas import ExampleCreate, GapCreate, CanonicalExample, CanonicalProject, CanonicalInput, CanonicalOutput, CanonicalMetadata, CanonicalGap
-from testgap.enums import ReviewStatus, Severity, GapStatus, SourceType
+
+from testgap.enums import ReviewStatus, Severity, SourceType
+from testgap.schemas import (
+    CanonicalExample,
+    CanonicalGap,
+    CanonicalInput,
+    CanonicalMetadata,
+    CanonicalOutput,
+    CanonicalProject,
+    ExampleCreate,
+    GapCreate,
+)
 
 
 def test_valid_example_schema(sample_example_payload):

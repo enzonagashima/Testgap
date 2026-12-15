@@ -1,14 +1,18 @@
 """TestGap — Main Entry Point and Executive Dashboard."""
-import streamlit as st
+
 import pandas as pd
-from pathlib import Path
+import streamlit as st
 
 from testgap.config import DB_PATH
 from testgap.database import default_db
-from testgap.services.statistics_service import StatisticsService
 from testgap.services.quality_service import QualityService
+from testgap.services.statistics_service import StatisticsService
+from testgap.ui.components import (
+    render_empty_state,
+    render_header,
+    render_metric_card,
+)
 from testgap.ui.styles import apply_custom_styles
-from testgap.ui.components import render_header, render_metric_card, render_status_badge, render_empty_state
 
 # Page Config
 st.set_page_config(
@@ -38,7 +42,7 @@ with st.sidebar:
     st.caption("Versão 0.1.0 • Ambiente Local Windows")
     st.divider()
     st.markdown(f"**Banco SQLite:**\n`{DB_PATH.name}`")
-    st.markdown(f"**Status:** Ativo")
+    st.markdown("**Status:** Ativo")
     st.divider()
     st.page_link("app.py", label="Visão Geral", icon="🏠")
     st.page_link("pages/1_Dataset.py", label="Explorador de Dados", icon="📊")

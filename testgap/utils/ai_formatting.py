@@ -1,6 +1,6 @@
 """Formatting utilities for LLM Fine-Tuning datasets (ChatML, Alpaca, CoT)."""
 import json
-from typing import Dict, Any, List
+from typing import Any
 
 SYSTEM_PROMPT = (
     "Você é o TestGap AI, um auditor sênior de QA e engenharia de software.\n"
@@ -13,7 +13,7 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_user_prompt(canonical_record: Dict[str, Any]) -> str:
+def build_user_prompt(canonical_record: dict[str, Any]) -> str:
     """Build standardized user instruction prompt with project context and code."""
     inp = canonical_record["input"]
     proj = canonical_record["project"]
@@ -42,7 +42,7 @@ def build_user_prompt(canonical_record: Dict[str, Any]) -> str:
     return prompt
 
 
-def build_assistant_response(canonical_record: Dict[str, Any], include_thought: bool = True) -> str:
+def build_assistant_response(canonical_record: dict[str, Any], include_thought: bool = True) -> str:
     """Build assistant response with optional Chain-of-Thought reasoning preceding JSON."""
     out = canonical_record["expected_output"]
     has_gaps = out["has_gaps"]
@@ -75,7 +75,7 @@ def build_assistant_response(canonical_record: Dict[str, Any], include_thought: 
     return json.dumps(response_payload, ensure_ascii=False, indent=2)
 
 
-def to_chatml_record(canonical_record: Dict[str, Any], include_thought: bool = True) -> Dict[str, Any]:
+def to_chatml_record(canonical_record: dict[str, Any], include_thought: bool = True) -> dict[str, Any]:
     """Convert canonical record to OpenAI / Hugging Face ChatML 'messages' format.
     
     Compatible with TRL SFTTrainer, Unsloth, Llama-Factory and OpenAI Fine-Tuning API.
@@ -98,7 +98,7 @@ def to_chatml_record(canonical_record: Dict[str, Any], include_thought: bool = T
     }
 
 
-def to_alpaca_record(canonical_record: Dict[str, Any], include_thought: bool = True) -> Dict[str, Any]:
+def to_alpaca_record(canonical_record: dict[str, Any], include_thought: bool = True) -> dict[str, Any]:
     """Convert canonical record to Alpaca instruction format (instruction, input, output)."""
     user_content = build_user_prompt(canonical_record)
     assistant_content = build_assistant_response(canonical_record, include_thought=include_thought)

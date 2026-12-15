@@ -1,7 +1,14 @@
 """Pydantic v2 schemas and validation models for TestGap."""
-from typing import List, Optional
-from pydantic import BaseModel, Field, field_validator, ConfigDict
-from testgap.enums import ReviewStatus, Severity, GapStatus, SourceType, AuditIssueSeverity
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from testgap.enums import (
+    AuditIssueSeverity,
+    GapStatus,
+    ReviewStatus,
+    Severity,
+    SourceType,
+)
 
 
 class CategoryBase(BaseModel):
@@ -52,21 +59,21 @@ class GapBase(BaseModel):
 
 
 class GapCreate(GapBase):
-    gap_code: Optional[str] = None
+    gap_code: str | None = None
 
 
 class GapUpdate(BaseModel):
-    category_id: Optional[int] = None
-    title: Optional[str] = None
-    description: Optional[str] = None
-    requirement_reference: Optional[str] = None
-    evidence: Optional[str] = None
-    severity: Optional[Severity] = None
-    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
-    suggested_test: Optional[str] = None
-    expected_result: Optional[str] = None
-    status: Optional[GapStatus] = None
-    review_note: Optional[str] = None
+    category_id: int | None = None
+    title: str | None = None
+    description: str | None = None
+    requirement_reference: str | None = None
+    evidence: str | None = None
+    severity: Severity | None = None
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    suggested_test: str | None = None
+    expected_result: str | None = None
+    status: GapStatus | None = None
+    review_note: str | None = None
 
 
 class GapInDB(GapBase):
@@ -76,8 +83,8 @@ class GapInDB(GapBase):
     gap_code: str
     created_at: str
     updated_at: str
-    category_name: Optional[str] = None
-    category_code: Optional[str] = None
+    category_name: str | None = None
+    category_code: str | None = None
 
 
 class ExampleBase(BaseModel):
@@ -106,25 +113,25 @@ class ExampleBase(BaseModel):
 
 
 class ExampleCreate(ExampleBase):
-    initial_gaps: List[GapCreate] = Field(default_factory=list)
+    initial_gaps: list[GapCreate] = Field(default_factory=list)
 
 
 class ExampleUpdate(BaseModel):
-    title: Optional[str] = None
-    project_name: Optional[str] = None
-    description: Optional[str] = None
-    requirements_text: Optional[str] = None
-    source_code: Optional[str] = None
-    source_language: Optional[str] = None
-    test_framework: Optional[str] = None
-    test_suite_text: Optional[str] = None
-    test_format: Optional[str] = None
-    expected_behavior: Optional[str] = None
-    analysis_scope: Optional[str] = None
-    split_group: Optional[str] = None
-    source_type: Optional[SourceType] = None
-    source_reference: Optional[str] = None
-    review_status: Optional[ReviewStatus] = None
+    title: str | None = None
+    project_name: str | None = None
+    description: str | None = None
+    requirements_text: str | None = None
+    source_code: str | None = None
+    source_language: str | None = None
+    test_framework: str | None = None
+    test_suite_text: str | None = None
+    test_format: str | None = None
+    expected_behavior: str | None = None
+    analysis_scope: str | None = None
+    split_group: str | None = None
+    source_type: SourceType | None = None
+    source_reference: str | None = None
+    review_status: ReviewStatus | None = None
 
 
 class ExampleInDB(ExampleBase):
@@ -136,7 +143,7 @@ class ExampleInDB(ExampleBase):
     content_hash: str
     created_at: str
     updated_at: str
-    gaps: List[GapInDB] = Field(default_factory=list)
+    gaps: list[GapInDB] = Field(default_factory=list)
 
 
 class ReviewCreate(BaseModel):
@@ -149,7 +156,7 @@ class ReviewHistoryInDB(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     example_id: int
-    previous_status: Optional[str]
+    previous_status: str | None
     new_status: str
     review_note: str
     changed_by: str
@@ -179,14 +186,14 @@ class CanonicalGap(BaseModel):
     requirement_reference: str = ""
     evidence: str = ""
     severity: Severity
-    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     suggested_test: str = Field(..., min_length=1)
     expected_result: str = Field(..., min_length=1)
 
 
 class CanonicalOutput(BaseModel):
     has_gaps: bool
-    gaps: List[CanonicalGap] = Field(default_factory=list)
+    gaps: list[CanonicalGap] = Field(default_factory=list)
 
 
 class CanonicalMetadata(BaseModel):
@@ -210,10 +217,10 @@ class CanonicalExample(BaseModel):
 class AuditIssue(BaseModel):
     rule_id: str
     severity: AuditIssueSeverity
-    example_id: Optional[str] = None
-    gap_id: Optional[str] = None
+    example_id: str | None = None
+    gap_id: str | None = None
     message: str
-    details: Optional[str] = None
+    details: str | None = None
 
 
 class QualityReport(BaseModel):
@@ -223,7 +230,7 @@ class QualityReport(BaseModel):
     total_errors: int
     total_warnings: int
     total_infos: int
-    issues: List[AuditIssue] = Field(default_factory=list)
+    issues: list[AuditIssue] = Field(default_factory=list)
     rules_version: str = "1.0.0"
 
 

@@ -1,12 +1,13 @@
 """Tests for GapRepository, GapService, and CategoryRepository safeguards."""
 import pytest
+
+from testgap.repositories.categories import CategoryRepository
 from testgap.repositories.examples import ExampleRepository
 from testgap.repositories.gaps import GapRepository
-from testgap.repositories.categories import CategoryRepository
+from testgap.schemas import ExampleCreate, GapCreate, GapUpdate
+from testgap.services.category_service import CategoryService
 from testgap.services.example_service import ExampleService
 from testgap.services.gap_service import GapService
-from testgap.services.category_service import CategoryService
-from testgap.schemas import ExampleCreate, GapCreate, GapUpdate
 
 
 def test_create_gap_linked_to_example(db_manager, sample_example_payload, sample_gap_payload):

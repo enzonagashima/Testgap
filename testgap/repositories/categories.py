@@ -1,17 +1,17 @@
 """Category repository for managing taxonomy categories in SQLite."""
-from typing import List, Optional
+
 from testgap.database import DatabaseManager, default_db
-from testgap.schemas import CategoryInDB, CategoryCreate
+from testgap.schemas import CategoryCreate, CategoryInDB
 from testgap.utils.timestamps import utc_now_iso
 
 
 class CategoryRepository:
     """Handles CRUD operations for taxonomy categories."""
 
-    def __init__(self, db: Optional[DatabaseManager] = None):
+    def __init__(self, db: DatabaseManager | None = None):
         self.db = db or default_db
 
-    def get_all(self, include_inactive: bool = False) -> List[CategoryInDB]:
+    def get_all(self, include_inactive: bool = False) -> list[CategoryInDB]:
         query = "SELECT * FROM categories"
         if not include_inactive:
             query += " WHERE is_active = 1"
@@ -23,14 +23,14 @@ class CategoryRepository:
             rows = cursor.fetchall()
             return [CategoryInDB.model_validate(dict(r)) for r in rows]
 
-    def get_by_id(self, category_id: int) -> Optional[CategoryInDB]:
+    def get_by_id(self, category_id: int) -> CategoryInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM categories WHERE id = ?", (category_id,))
             row = cursor.fetchone()
             return CategoryInDB.model_validate(dict(row)) if row else None
 
-    def get_by_code(self, code: str) -> Optional[CategoryInDB]:
+    def get_by_code(self, code: str) -> CategoryInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM categories WHERE code = ?", (code,))

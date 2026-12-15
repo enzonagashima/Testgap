@@ -1,5 +1,6 @@
 """Statistics and KPI aggregation service."""
-from typing import Dict, Any, List
+from typing import Any
+
 from testgap.database import DatabaseManager, default_db
 from testgap.repositories.gaps import GapRepository
 
@@ -11,7 +12,7 @@ class StatisticsService:
         self.db = db or default_db
         self.gap_repo = GapRepository(self.db)
 
-    def get_summary_metrics(self) -> Dict[str, Any]:
+    def get_summary_metrics(self) -> dict[str, Any]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
 

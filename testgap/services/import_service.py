@@ -2,15 +2,16 @@
 import csv
 import io
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 from pydantic import ValidationError
 
-from testgap.repositories.examples import ExampleRepository
+from testgap.enums import GapStatus, Severity, SourceType
 from testgap.repositories.categories import CategoryRepository
+from testgap.repositories.examples import ExampleRepository
 from testgap.schemas import CanonicalExample, ExampleCreate, GapCreate
-from testgap.utils.jsonl import read_jsonl
 from testgap.utils.hashing import compute_content_hash
-from testgap.enums import Severity, GapStatus, SourceType
+from testgap.utils.jsonl import read_jsonl
 
 
 class ImportService:
@@ -18,20 +19,17 @@ class ImportService:
 
     def __init__(
         self,
-        example_repo: Optional[ExampleRepository] = None,
-        cat_repo: Optional[CategoryRepository] = None
+        example_repo: ExampleRepository | None = None,
+        cat_repo: CategoryRepository | None = None
     ):
         self.example_repo = example_repo or ExampleRepository()
         self.cat_repo = cat_repo or CategoryRepository(self.example_repo.db)
 
-    def preview_jsonl(self, file_path: Path | str) -> Dict[str, Any]:
+    def preview_jsonl(self, file_path: Path | str) -> dict[str, Any]:
         """Scan a JSONL file and return diagnostics without inserting into DB."""
         valid_records = []
         errors = []
         duplicates = 0
-
-        # Load category mapping code -> id
-        cats = {c.code: c.id for c in self.cat_repo.get_all(include_inactive=True)}
 
         for line_num, record in read_jsonl(file_path):
             if "_raw_error" in record:
@@ -69,7 +67,7 @@ class ImportService:
             except Exception as e:
                 errors.append({
                     "line": line_num,
-                    "error": f"Erro na linha: {str(e)}"
+                    "error": f"Erro na linha: {e!s}"
                 })
 
         return {
@@ -85,7 +83,7 @@ class ImportService:
         self,
         file_path: Path | str,
         duplicate_policy: str = "skip"  # 'skip' | 'error'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Import validated records from a JSONL file into SQLite."""
         cats = {c.code: c.id for c in self.cat_repo.get_all(include_inactive=True)}
         default_cat_id = cats.get("functional_coverage", 1)
@@ -169,20 +167,19 @@ class ImportService:
         self,
         file_content_or_path: str | Path,
         duplicate_policy: str = "skip"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Parse and import tabular CSV format."""
         cats = {c.code: c.id for c in self.cat_repo.get_all(include_inactive=True)}
         default_cat_id = cats.get("functional_coverage", 1)
 
         if isinstance(file_content_or_path, (str, Path)) and Path(file_content_or_path).exists():
-            f = open(file_content_or_path, "r", encoding="utf-8")
-            reader = csv.DictReader(f)
+            # Lê tudo e fecha o arquivo na hora (no Windows, arquivo aberto fica travado).
+            with open(file_content_or_path, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
         else:
-            reader = csv.DictReader(io.StringIO(str(file_content_or_path)))
-
-        rows = list(reader)
+            rows = list(csv.DictReader(io.StringIO(str(file_content_or_path))))
         # Group by title or project
-        groups: Dict[str, List[Dict[str, str]]] = {}
+        groups: dict[str, list[dict[str, str]]] = {}
         for row in rows:
             key = row.get("title", "").strip() or row.get("project_name", "Projeto Padrão")
             groups.setdefault(key, []).append(row)

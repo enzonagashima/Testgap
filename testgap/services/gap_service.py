@@ -1,8 +1,8 @@
 """Gap business logic and validation service."""
-from typing import List, Optional
-from testgap.repositories.gaps import GapRepository
+
 from testgap.repositories.categories import CategoryRepository
-from testgap.schemas import GapInDB, GapCreate, GapUpdate
+from testgap.repositories.gaps import GapRepository
+from testgap.schemas import GapCreate, GapInDB, GapUpdate
 
 
 class GapService:
@@ -10,16 +10,16 @@ class GapService:
 
     def __init__(
         self,
-        gap_repo: Optional[GapRepository] = None,
-        cat_repo: Optional[CategoryRepository] = None
+        gap_repo: GapRepository | None = None,
+        cat_repo: CategoryRepository | None = None
     ):
         self.gap_repo = gap_repo or GapRepository()
         self.cat_repo = cat_repo or CategoryRepository(self.gap_repo.db)
 
-    def get_gap(self, gap_id: int) -> Optional[GapInDB]:
+    def get_gap(self, gap_id: int) -> GapInDB | None:
         return self.gap_repo.get_by_id(gap_id)
 
-    def list_gaps_for_example(self, example_id: int) -> List[GapInDB]:
+    def list_gaps_for_example(self, example_id: int) -> list[GapInDB]:
         return self.gap_repo.get_by_example_id(example_id)
 
     def add_gap_to_example(self, example_id: int, gap_data: GapCreate) -> GapInDB:
@@ -37,7 +37,7 @@ class GapService:
 
         return self.gap_repo.create(example_id, gap_code, gap_data)
 
-    def update_gap(self, gap_id: int, update_data: GapUpdate) -> Optional[GapInDB]:
+    def update_gap(self, gap_id: int, update_data: GapUpdate) -> GapInDB | None:
         if update_data.category_id is not None:
             category = self.cat_repo.get_by_id(update_data.category_id)
             if not category:

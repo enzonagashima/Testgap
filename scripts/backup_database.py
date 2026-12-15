@@ -1,13 +1,13 @@
 """CLI Script: Safely backup SQLite database."""
-import sys
 import shutil
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 # Add project root to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from testgap.config import DB_PATH, BACKUP_DIR
+from testgap.config import BACKUP_DIR, DB_PATH
 
 
 def main():

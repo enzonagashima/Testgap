@@ -1,11 +1,9 @@
 """Dataset quality audit service implementing 2-layer validation heuristics."""
-import json
-from typing import List, Dict, Any, Optional
-from testgap.repositories.examples import ExampleRepository
-from testgap.repositories.categories import CategoryRepository
+from testgap.enums import AuditIssueSeverity, GapStatus, ReviewStatus
 from testgap.repositories.audit import AuditRepository
-from testgap.schemas import AuditIssue, QualityReport, AuditResultInDB, ExampleInDB
-from testgap.enums import AuditIssueSeverity, ReviewStatus, GapStatus
+from testgap.repositories.categories import CategoryRepository
+from testgap.repositories.examples import ExampleRepository
+from testgap.schemas import AuditIssue, QualityReport
 from testgap.utils.timestamps import utc_now_iso
 
 
@@ -14,9 +12,9 @@ class QualityService:
 
     def __init__(
         self,
-        example_repo: Optional[ExampleRepository] = None,
-        cat_repo: Optional[CategoryRepository] = None,
-        audit_repo: Optional[AuditRepository] = None
+        example_repo: ExampleRepository | None = None,
+        cat_repo: CategoryRepository | None = None,
+        audit_repo: AuditRepository | None = None
     ):
         self.example_repo = example_repo or ExampleRepository()
         self.cat_repo = cat_repo or CategoryRepository()
@@ -27,9 +25,9 @@ class QualityService:
         examples, _ = self.example_repo.list_examples(limit=100000, offset=0)
         categories = {c.id: c for c in self.cat_repo.get_all(include_inactive=True)}
 
-        issues: List[AuditIssue] = []
+        issues: list[AuditIssue] = []
 
-        seen_hashes: Dict[str, str] = {}
+        seen_hashes: dict[str, str] = {}
 
         for ex in examples:
             # 1. Exact Duplicate Hash Rule
@@ -71,8 +69,6 @@ class QualityService:
                 )
 
             # 4. Gaps consistency checks
-            confirmed_gaps = [g for g in ex.gaps if g.status == GapStatus.CONFIRMED]
-
             # In approved example, unconfirmed gaps warning
             if ex.review_status == ReviewStatus.APPROVED:
                 unconfirmed = [g for g in ex.gaps if g.status != GapStatus.CONFIRMED]
@@ -180,7 +176,7 @@ class QualityService:
 
         return report
 
-    def get_latest_report(self) -> Optional[QualityReport]:
+    def get_latest_report(self) -> QualityReport | None:
         row = self.audit_repo.get_latest_audit_result()
         if not row:
             return None

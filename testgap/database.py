@@ -1,9 +1,9 @@
 """SQLite database management, connection handling, and migration runner."""
-import sqlite3
 import logging
-from pathlib import Path
-from typing import Generator, Optional
+import sqlite3
+from collections.abc import Generator
 from contextlib import contextmanager
+from pathlib import Path
 
 from testgap.config import DB_PATH
 from testgap.utils.timestamps import utc_now_iso
@@ -144,7 +144,7 @@ DEFAULT_CATEGORIES = [
 class DatabaseManager:
     """Manages SQLite connections, transactions, and migrations."""
 
-    def __init__(self, db_path: Optional[Path | str] = None):
+    def __init__(self, db_path: Path | str | None = None):
         self.db_path = Path(db_path) if db_path else DB_PATH
         if str(self.db_path) != ":memory:":
             self.db_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,9 @@
 # TestGap — Plataforma de Curadoria de Datasets para Lacunas de Testes em IA
 
+![CI](https://github.com/enzonagashima/Testgap/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+
 O **TestGap** é uma ferramenta local de engenharia e curadoria de dados desenvolvida em Python, Streamlit, SQLite e Pydantic. Seu propósito central é permitir que engenheiros de software e especialistas em QA construam, auditem, revisem e exportem datasets de alta qualidade para ensinar e avaliar modelos de IA a identificar lacunas reais em suítes de testes automatizados.
 
 ---

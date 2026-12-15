@@ -15,12 +15,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from testgap.database import default_db
-from testgap.repositories.examples import ExampleRepository
+from testgap.enums import GapStatus, ReviewStatus, Severity, SourceType
 from testgap.repositories.categories import CategoryRepository
+from testgap.repositories.examples import ExampleRepository
+from testgap.schemas import ExampleCreate, GapCreate
 from testgap.services.example_service import ExampleService
 from testgap.services.review_service import ReviewService
-from testgap.schemas import ExampleCreate, GapCreate
-from testgap.enums import Severity, GapStatus, SourceType, ReviewStatus
 
 ENZO_PERSONAL_CASES = [
     # -------------------------------------------------------------------------
@@ -661,7 +661,7 @@ def ingest_personal_cases():
             )
             print(f"[+] Importado: {ex.public_id} — {ex.title}")
             imported += 1
-        except ValueError as ve:
+        except ValueError:
             print(f"[-] Ja existente (ignorado): {item['title']}")
             skipped += 1
 

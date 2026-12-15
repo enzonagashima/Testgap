@@ -1,7 +1,7 @@
 """CLI Script: Run inference with fine-tuned TestGap model to evaluate test gaps."""
-import sys
-import json
 import argparse
+import json
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
@@ -24,8 +24,8 @@ def main():
 
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
         from peft import PeftModel
+        from transformers import AutoModelForCausalLM, AutoTokenizer
     except ImportError:
         print("[!] Dependências de Machine Learning necessárias. Instale: pip install torch transformers peft")
         sys.exit(1)
@@ -49,7 +49,7 @@ def main():
     model.eval()
 
     print(f"\n[*] Avaliando exemplos de: {test_path}")
-    with open(test_path, "r", encoding="utf-8") as f:
+    with open(test_path, encoding="utf-8") as f:
         for idx, line in enumerate(f, 1):
             record = json.loads(line)
             prompt = format_instruction_prompt(record)

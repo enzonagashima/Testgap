@@ -1,17 +1,17 @@
 """Gap repository for managing individual test gaps in SQLite."""
-from typing import List, Optional, Dict
+
 from testgap.database import DatabaseManager, default_db
-from testgap.schemas import GapInDB, GapCreate, GapUpdate
+from testgap.schemas import GapCreate, GapInDB, GapUpdate
 from testgap.utils.timestamps import utc_now_iso
 
 
 class GapRepository:
     """Handles persistence and queries for test gaps."""
 
-    def __init__(self, db: Optional[DatabaseManager] = None):
+    def __init__(self, db: DatabaseManager | None = None):
         self.db = db or default_db
 
-    def get_by_example_id(self, example_id: int) -> List[GapInDB]:
+    def get_by_example_id(self, example_id: int) -> list[GapInDB]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -27,7 +27,7 @@ class GapRepository:
             rows = cursor.fetchall()
             return [GapInDB.model_validate(dict(r)) for r in rows]
 
-    def get_by_id(self, gap_id: int) -> Optional[GapInDB]:
+    def get_by_id(self, gap_id: int) -> GapInDB | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -91,7 +91,7 @@ class GapRepository:
                 row = cursor.fetchone()
                 return GapInDB.model_validate(dict(row))
 
-    def update(self, gap_id: int, update_data: GapUpdate) -> Optional[GapInDB]:
+    def update(self, gap_id: int, update_data: GapUpdate) -> GapInDB | None:
         fields = []
         params = []
         for key, val in update_data.model_dump(exclude_unset=True).items():
@@ -121,7 +121,7 @@ class GapRepository:
             cursor.execute("DELETE FROM gaps WHERE id = ?", (gap_id,))
             return cursor.rowcount > 0
 
-    def get_stats_by_category(self) -> Dict[str, int]:
+    def get_stats_by_category(self) -> dict[str, int]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -135,7 +135,7 @@ class GapRepository:
             )
             return {row["name"]: row["count"] for row in cursor.fetchall()}
 
-    def get_stats_by_severity(self) -> Dict[str, int]:
+    def get_stats_by_severity(self) -> dict[str, int]:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
